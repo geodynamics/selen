@@ -3,8 +3,7 @@
 !
    INTEGER FUNCTION LJ (J)
    IMPLICIT NONE 
-   INTEGER J, L, M, K  
-   REAL*4 Z
+   INTEGER J, L
 !
 ! Given the harmonic index j=l(l+1)/2+m+1, returns l (degree) 
 ! -GS 10.09.07 
@@ -18,14 +17,15 @@
 	  Stop
  endif
 !
-   m=0
-   k=j 
-10 z=(-1.0+sqrt(8.*float(k)-7.))/2.
-   lj=aint(z) 
-   if(z-aint(z)==0.) return 
-   k=k-1
-   m=m+1
-   goto 10
+! estimate l from the square root then use corrective loops
+   l=int((sqrt(max(8.d0*dble(j)-7.d0,1.d0))-1.d0)/2.d0)
+   do while (l>0 .and. l*(l+1)/2+1>j)
+      l=l-1
+   enddo
+   do while ((l+1)*(l+2)/2+1<=j)
+      l=l+1
+   enddo
+   lj=l
    return 
    end function LJ 
 !   
